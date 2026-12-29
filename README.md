@@ -1,47 +1,70 @@
 # AI Arena
 
-One question. Multiple AI minds.
+**One question. Multiple AI minds.**
 
-I got tired of opening three tabs just to see if ChatGPT, Claude, and Gemini agreed on something. So I built a place where they answer the same question at once, and you just... see what happens.
+AI Arena is an independent AI comparison workspace by TGG HUB. Submit the same prompt to selected AI providers and compare their responses side by side instead of switching between separate applications.
 
-🔗 Live: [ai-arena-red.vercel.app](https://ai-arena-red.vercel.app)
+[Open AI Arena](https://ai-arena-red.vercel.app/) · [Comparison workspace](https://ai-arena-red.vercel.app/arena)
 
-## Right now
+![AI Arena BYOK comparison workspace before connecting providers](https://raw.githubusercontent.com/JJTGG/JJTGG/1a3319bc2ef5a9becc05bbe4abfef544ecc2557a/assets/ai-arena-workspace.jpg)
 
-You can use your own API keys (ChatGPT + Gemini for now) and start comparing straight away. No signup. Your keys stay in your browser — I never see them, my server never sees them.
+*Public interface captured December 28, 2026, before connecting providers.*
 
-That's it for now. It's small on purpose.
+## Current capabilities and boundaries
 
-## Roadmap
+| Area | Status |
+| --- | --- |
+| Bring your own key (BYOK) | OpenAI and Google Gemini adapters implemented |
+| Comparison | Provider selection, parallel rounds, conversation history and per-provider errors in the workspace |
+| Hosted Arena | Account, eligibility, entitlement, checkout and round-execution code present; live paid access not verified in this review |
+| Additional providers | Not promised as available in BYOK; future integration subject to validation |
 
-Phase 1 — foundation (current)
-BYOK, no accounts, free forever. Get the core comparison experience solid before anything else.
+The BYOK adapters read keys from browser local storage and make requests directly to their respective provider APIs. Browser storage is not a secure vault; use restricted keys where possible, avoid shared devices, and remove keys when finished. Provider charges and data-handling terms still apply. Hosted Arena uses a separate server-side access and payment boundary; do not infer a browser-only privacy model for that path.
 
-Phase 2 — accounts + hosted tiers
-For people who don't want to manage their own API keys. Multiple pricing tiers, starting cheap and scaling up to full flagship model access as the project grows.
+## Architecture
 
-Phase 3 — going deeper
-Saved comparisons, model performance tracking, a way to discover smaller/less-known AI models beyond the big three.
+```mermaid
+flowchart LR
+    U[User] --> B[BYOK workspace]
+    B --> O[OpenAI adapter]
+    B --> G[Google Gemini adapter]
+    U --> H[Hosted Arena]
+    H --> A[Account and access checks]
+    A --> R[Round orchestration]
+    R --> P[Hosted provider adapters]
+    A --> D[(PostgreSQL)]
+    R --> D
+```
 
-Phase 4 — the fun stuff
-Referrals, rewards for people who've been here a while, and features I'm still figuring out.
+The hosted path shows source-level architecture, not certification of live payment or provider readiness.
 
-Nothing here is fixed in stone — this list will change as I learn what people actually want.
+## Repository
 
-## Setup
+- `app/arena/` — browser-based comparison interface.
+- `lib/ai/` — BYOK provider adapters, availability, keys and usage.
+- `app/hosted/` and `app/api/hosted/` — hosted entry points and API handlers.
+- `lib/hosted/` — account, entitlement, payment and round infrastructure.
+- `db/` and `better-auth_migrations/` — database and authentication persistence.
 
-1. Get a key from OpenAI or Google AI Studio
-2. Paste it in
-3. Ask something, see who answers better
+Next.js, React, TypeScript, Better Auth, Neon/PostgreSQL and Vercel.
 
-## Stack
+## Development
 
-Next.js, TypeScript, hosted on Vercel.
+Install the locked dependencies and run the local Next.js application:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Use `pnpm lint` and `pnpm build` for code checks. Configure hosted dependencies separately in an isolated development environment; server-side credentials must never be exposed or committed. The public BYOK workspace is the appropriate starting point for comparison.
+
+## Verification and direction
+
+Source review: [main at 8f2dd97](https://github.com/JJTGG/ai-arena/commit/8f2dd975137b4f46ccb25fc8f4af52b955f7096a). No GitHub Actions runs were listed at review time. Provider requests, hosted checkout and production account flows were not exercised in this documentation review.
+
+Future work includes validating hosted access, additional provider integrations, comparison history and evaluation workflows. These are development directions, not release commitments.
 
 ## License
 
-All rights reserved. See [LICENSE](./LICENSE). Please don't copy this without asking.
-
-## Author
-
-[JJTGG](https://github.com/JJTGG)
+All rights reserved. See [LICENSE](./LICENSE). Built by [JJTGG](https://github.com/JJTGG).
